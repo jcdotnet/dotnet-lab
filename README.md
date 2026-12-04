@@ -1,14 +1,22 @@
-# C# Lab
+# dotnet-lab
 
-This is my personal space for experimenting with **C#** and the **.NET** ecosystem, covering everything from language-specific features to cloud-scale architectures.
+A repo with personal projects developed with C# and .NET.
 
-This lab reflects a **journey with .NET that started in 2006**, evolving from the early days of the framework to modern, high-performance C#.
+## Web APIs
 
-### Projects
-* **[Noticore (2026)](./asp.net/core/Noticore)**: A notification project to test MediatR and domain events.
-* **[Cloud-Native eCommerce App (2025)](./asp.net/core/eCommerceApp)**: A distributed system designed to test microservices integration.
-* **[Cities Manager API (2025)](./asp.net/core/CitiesManager)**: A project to test JWT and Web API authentication.
-* **[Messenger (2014 Legacy)](./legacy/messenger)**: Distributed messaging system with custom TCP sockets.
+- **[Noticore](./asp.net/core/Noticore)** — Clean Architecture, MediatR, CQRS and domain events
+- **[Cities Manager API](./asp.net/core/CitiesManager)** - Identity, JWT authentication, EF Core, unit and integration testing
 
----
-*I keep similar labs for Java/Spring, C++, and modern web development.* 
+## Web Applications (ASP.NET Core MVC)
+
+- **[Contacts Manager](./asp.net/core/ContactsManagerClean)** — Identity, EF Core and testing.
+- **[Stocks App](./asp.net/core/StocksApp)** — App with external API integration and integration testing
+- **[Villa Booking App](./asp.net/core/VillaBookingApp)** — App with ASP.NET Core MVC, Identity and Unit of Work patterns
+
+## Distributed Applications & Microservices
+
+- **[Cloud-Native eCommerce App](./asp.net/core/eCommerceApp)** — Microservices, API Gateway, RabbitMQ, Redis, Docker
+
+## Legacy
+
+- **[Messenger](./legacy/messenger)** — .NET Framework 4.0, WPF, TCP sockets with a custom binary protocol and MySQL persistence
