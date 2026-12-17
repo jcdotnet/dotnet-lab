@@ -1,7 +1,6 @@
-﻿namespace eCommerce.Application.DTO
+﻿namespace eCommerce.Application.DTO;
+
+public enum GenderOptions
 {
-    public enum GenderOptions
-    {
-        Male, Female, Other
-    }
+    Male, Female, Other
 }

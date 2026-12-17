@@ -1,13 +1,12 @@
 ﻿using eCommerce.Domain.Entities;
 
-namespace eCommerce.Application.RepositoryContracts
+namespace eCommerce.Application.RepositoryContracts;
+
+public interface IUsersRepository
 {
-    public interface IUsersRepository
-    {
-        Task<ApplicationUser?> AddUser(ApplicationUser user);
+    Task<ApplicationUser?> AddUser(ApplicationUser user);
 
-        Task<ApplicationUser?> GetUserByEmailAndPassword(string? email, string? password);
+    Task<ApplicationUser?> GetUserByEmail(string? email);
 
-        Task<ApplicationUser?> GetUserByUserId(Guid? userId);
-    }
+    Task<ApplicationUser?> GetUserByUserId(Guid? userId);
 }

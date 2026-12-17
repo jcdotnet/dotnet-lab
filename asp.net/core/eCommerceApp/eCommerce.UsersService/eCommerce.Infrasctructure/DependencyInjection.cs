@@ -11,7 +11,7 @@ namespace eCommerce.Infrastructure
         {
             // Adding infrastructure services to the IoC container
             services.AddTransient<IUsersRepository, UsersRepository>();
-            services.AddTransient<DapperDbContext>();
+            services.AddTransient<PostgresConnection>();
             return services;
         }
     }

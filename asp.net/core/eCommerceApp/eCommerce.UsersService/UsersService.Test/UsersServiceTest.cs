@@ -3,6 +3,7 @@ using eCommerce.Application.DTO;
 using eCommerce.Application.RepositoryContracts;
 using eCommerce.Domain.Entities;
 using FluentAssertions;
+using Microsoft.AspNetCore.Identity;
 using Moq;
 
 using UsersServiceClass = eCommerce.Application.Services.UsersService;
@@ -31,7 +32,7 @@ public class UsersServiceTest
     {
         // Arrange
         var userId = Guid.NewGuid();
-        var applicationUser = new ApplicationUser { UserId = userId };
+        var applicationUser = new ApplicationUser { UserId = userId, PasswordHash = "test" };
         var userDto = new UserDto(userId, "john@example.com", "John", "Male");
 
         _usersRepositoryMock.Setup(r => r.GetUserByUserId(userId)).ReturnsAsync(applicationUser);
@@ -74,8 +75,13 @@ public class UsersServiceTest
             UserId = Guid.NewGuid(),
             Email = loginRequest.Email,
             UserName = "John",
-            Gender = "Male"
+            Gender = "Male",
+            PasswordHash = string.Empty
         };
+        var passwordHasher = new PasswordHasher<ApplicationUser>();
+
+        applicationUser.PasswordHash = passwordHasher.HashPassword(applicationUser, loginRequest.Password);
+
         var authenticationResponse = new AuthenticationResponse(
             applicationUser.UserId,
             applicationUser.Email,
@@ -85,7 +91,7 @@ public class UsersServiceTest
             Success: true
         );
 
-        _usersRepositoryMock.Setup(r => r.GetUserByEmailAndPassword(loginRequest.Email, loginRequest.Password))
+        _usersRepositoryMock.Setup(r => r.GetUserByEmail(loginRequest.Email))
             .ReturnsAsync(applicationUser);
         _mapperMock.Setup(m => m.Map<AuthenticationResponse>(applicationUser)).Returns(authenticationResponse);
 
@@ -104,8 +110,7 @@ public class UsersServiceTest
         var loginRequest = new LoginRequest("john@example.com", "invalidPassword");
         ApplicationUser? applicationUser = null;
 
-        _usersRepositoryMock.Setup(r => r.GetUserByEmailAndPassword(loginRequest.Email, loginRequest.Password))
-            .ReturnsAsync(applicationUser);
+        _usersRepositoryMock.Setup(r => r.GetUserByEmail(loginRequest.Email)).ReturnsAsync(applicationUser);
 
         // Act
         var result = await _service.Login(loginRequest);
@@ -128,9 +133,10 @@ public class UsersServiceTest
             UserId = Guid.NewGuid(),
             UserName = registerRequest.UserName,
             Email = registerRequest.Email,
-            Password = registerRequest.Password,
-            Gender = registerRequest.Gender.ToString()
+            Gender = registerRequest.Gender.ToString(),
+            PasswordHash = string.Empty
         };
+
         var authenticationResponse = new AuthenticationResponse(
             applicationUser.UserId,
             applicationUser.Email,
@@ -148,6 +154,7 @@ public class UsersServiceTest
         var result = await _service.Register(registerRequest);
 
         // Assert
+        applicationUser.PasswordHash.Should().NotBeEmpty();
         result.Should().Be(authenticationResponse);
     }
 
@@ -161,10 +168,10 @@ public class UsersServiceTest
             UserId = Guid.NewGuid(),
             UserName = registerRequest.UserName,
             Email = registerRequest.Email,
-            Password = registerRequest.Password,
-            Gender = registerRequest.Gender.ToString()
+            Gender = registerRequest.Gender.ToString(),
+            PasswordHash = string.Empty
         };
-    
+
         _mapperMock.Setup(m => m.Map<ApplicationUser>(registerRequest)).Returns(applicationUser);
         _usersRepositoryMock.Setup(r => r.AddUser(applicationUser)).ReturnsAsync((ApplicationUser?)null);
 

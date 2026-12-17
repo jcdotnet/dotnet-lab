@@ -11,7 +11,7 @@ namespace eCommerce.Application.Mappers
         {
             CreateMap<RegisterRequest, ApplicationUser>()
                 .ForMember(dest => dest.Email, options => options.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Password, options => options.MapFrom(src => src.Password))
+                .ForMember(dest => dest.PasswordHash, options => options.Ignore())
                 .ForMember(dest => dest.UserName, options => options.MapFrom(src => src.UserName));         
         }
     }

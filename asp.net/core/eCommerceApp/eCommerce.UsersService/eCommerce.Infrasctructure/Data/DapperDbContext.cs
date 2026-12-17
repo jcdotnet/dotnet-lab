@@ -4,11 +4,11 @@ using System.Data;
 
 namespace eCommerce.Infrastructure.Data
 {
-    public class DapperDbContext
+    public class PostgresConnection
     {
         private readonly IConfiguration _configuration;
         private readonly IDbConnection _connection;
-        public DapperDbContext(IConfiguration configuration)
+        public PostgresConnection(IConfiguration configuration)
         {
             _configuration = configuration;
             string connectionTemplate = _configuration.GetConnectionString("PostgresConnection")!;
