@@ -2,17 +2,16 @@
 using eCommerce.Application.DTO;
 using eCommerce.Domain.Entities;
 
-namespace eCommerce.Application.Mappers
-{
+namespace eCommerce.Application.Mappers;
 
-    public class RegisterRequestMappingProfile : Profile
+public class RegisterRequestMappingProfile : Profile
+{
+    public RegisterRequestMappingProfile()
     {
-        public RegisterRequestMappingProfile()
-        {
-            CreateMap<RegisterRequest, ApplicationUser>()
-                .ForMember(dest => dest.Email, options => options.MapFrom(src => src.Email))
-                .ForMember(dest => dest.PasswordHash, options => options.Ignore())
-                .ForMember(dest => dest.UserName, options => options.MapFrom(src => src.UserName));         
-        }
+        CreateMap<RegisterRequest, ApplicationUser>()
+               .ForMember(dest =>
+                   dest.UserName, options => options.MapFrom(src => src.UserName))
+               .ForMember(dest =>
+                   dest.Gender, options => options.MapFrom(src => src.Gender));
     }
 }

@@ -2,9 +2,36 @@ using eCommerce.API.Middleware;
 using eCommerce.Application;
 using eCommerce.Application.Mappers;
 using eCommerce.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Microsoft Entra External ID authentication
+var authority = builder.Configuration["Authentication:Authority"];
+var audience = builder.Configuration["Authentication:Audience"];
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.Authority = authority;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateAudience = true,
+            ValidAudience = audience
+        };
+    });
+
+// Microsoft Entra External ID authorization
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("ApiAccess", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireClaim("http://schemas.microsoft.com/identity/claims/scope", "access_as_user");
+    });
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();

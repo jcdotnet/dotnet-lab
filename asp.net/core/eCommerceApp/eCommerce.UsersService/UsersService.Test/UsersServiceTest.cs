@@ -3,7 +3,6 @@ using eCommerce.Application.DTO;
 using eCommerce.Application.RepositoryContracts;
 using eCommerce.Domain.Entities;
 using FluentAssertions;
-using Microsoft.AspNetCore.Identity;
 using Moq;
 
 using UsersServiceClass = eCommerce.Application.Services.UsersService;
@@ -32,17 +31,17 @@ public class UsersServiceTest
     {
         // Arrange
         var userId = Guid.NewGuid();
-        var applicationUser = new ApplicationUser { UserId = userId, PasswordHash = "test" };
-        var userDto = new UserDto(userId, "john@example.com", "John", "Male");
+        var applicationUser = new ApplicationUser { UserId = userId, ExternalUserId = "test" };
+        var userResponse = new UserResponse(userId, "john@example.com", "John", "Male");
 
         _usersRepositoryMock.Setup(r => r.GetUserByUserId(userId)).ReturnsAsync(applicationUser);
-        _mapperMock.Setup(m => m.Map<UserDto>(applicationUser)).Returns(userDto);
+        _mapperMock.Setup(m => m.Map<UserResponse>(applicationUser)).Returns(userResponse);
 
         // Act
         var user = await _service.GetUser(userId);
 
         // Assert
-        user.Should().Be(userDto);
+        user.Should().Be(userResponse);
     }
 
     [Fact]
@@ -63,120 +62,57 @@ public class UsersServiceTest
 
     #endregion
 
-    #region Login
-
-    [Fact]
-    public async Task Login_ShouldReturnAuthenticationResponse_WhenCredentialsAreValid()
-    {
-        // Arrange
-        var loginRequest = new LoginRequest("john@example.com", "password123");
-        var applicationUser = new ApplicationUser
-        {
-            UserId = Guid.NewGuid(),
-            Email = loginRequest.Email,
-            UserName = "John",
-            Gender = "Male",
-            PasswordHash = string.Empty
-        };
-        var passwordHasher = new PasswordHasher<ApplicationUser>();
-
-        applicationUser.PasswordHash = passwordHasher.HashPassword(applicationUser, loginRequest.Password);
-
-        var authenticationResponse = new AuthenticationResponse(
-            applicationUser.UserId,
-            applicationUser.Email,
-            applicationUser.UserName,
-            applicationUser.Gender,
-            Token: "token",
-            Success: true
-        );
-
-        _usersRepositoryMock.Setup(r => r.GetUserByEmail(loginRequest.Email))
-            .ReturnsAsync(applicationUser);
-        _mapperMock.Setup(m => m.Map<AuthenticationResponse>(applicationUser)).Returns(authenticationResponse);
-
-        // Act
-        var result = await _service.Login(loginRequest);
-
-        // Assert
-        result.Should().NotBeNull();
-        result.Should().Be(authenticationResponse);
-    }
-
-    [Fact]
-    public async Task Login_ShouldReturnNull_WhenCredentialsAreInvalid()
-    {
-        // Arrange
-        var loginRequest = new LoginRequest("john@example.com", "invalidPassword");
-        ApplicationUser? applicationUser = null;
-
-        _usersRepositoryMock.Setup(r => r.GetUserByEmail(loginRequest.Email)).ReturnsAsync(applicationUser);
-
-        // Act
-        var result = await _service.Login(loginRequest);
-
-        // Assert
-        result.Should().BeNull();
-    }
-
-    #endregion
-
     #region Register
 
     [Fact]
-    public async Task Register_ShouldReturnAuthenticationResponse_WhenSuccessful()
+    public async Task Register_ShouldReturnUserResponse_WhenSuccessful()
     {
         // Arrange
-        var registerRequest = new RegisterRequest("john@example.com", "password123", "John", GenderOptions.Male);
+        var registerRequest = new RegisterRequest("John", GenderOptions.Male);
         var applicationUser = new ApplicationUser
         {
             UserId = Guid.NewGuid(),
+            ExternalUserId = "entra-user-id", 
             UserName = registerRequest.UserName,
-            Email = registerRequest.Email,
             Gender = registerRequest.Gender.ToString(),
-            PasswordHash = string.Empty
         };
 
-        var authenticationResponse = new AuthenticationResponse(
+        var userResponse = new UserResponse(
             applicationUser.UserId,
             applicationUser.Email,
             applicationUser.UserName,
-            applicationUser.Gender,
-            Token: "token",
-            Success: true
+            applicationUser.Gender
         );
 
         _mapperMock.Setup(m => m.Map<ApplicationUser>(registerRequest)).Returns(applicationUser);
         _usersRepositoryMock.Setup(r => r.AddUser(applicationUser)).ReturnsAsync(applicationUser);
-        _mapperMock.Setup(m => m.Map<AuthenticationResponse>(applicationUser)).Returns(authenticationResponse);
+        _mapperMock.Setup(m => m.Map<UserResponse>(applicationUser)).Returns(userResponse);
 
         // Act
-        var result = await _service.Register(registerRequest);
+        var result = await _service.Register(registerRequest, "entra-user-id", "john@example.com");
 
         // Assert
-        applicationUser.PasswordHash.Should().NotBeEmpty();
-        result.Should().Be(authenticationResponse);
+        result.Should().Be(userResponse);
     }
 
     [Fact]
     public async Task Register_ShouldReturnNull_WhenUserNotRegistered()
     {
         // Arrange
-        var registerRequest = new RegisterRequest("john@example.com", "password123", "John", GenderOptions.Male);
+        var registerRequest = new RegisterRequest("John", GenderOptions.Male);
         var applicationUser = new ApplicationUser
         {
             UserId = Guid.NewGuid(),
+            ExternalUserId = "entra-user-id",
             UserName = registerRequest.UserName,
-            Email = registerRequest.Email,
             Gender = registerRequest.Gender.ToString(),
-            PasswordHash = string.Empty
         };
 
         _mapperMock.Setup(m => m.Map<ApplicationUser>(registerRequest)).Returns(applicationUser);
         _usersRepositoryMock.Setup(r => r.AddUser(applicationUser)).ReturnsAsync((ApplicationUser?)null);
 
         // Act
-        var result = await _service.Register(registerRequest);
+        var result = await _service.Register(registerRequest, "entra-user-id", "john@example.com");
 
         // Assert
         result.Should().BeNull();

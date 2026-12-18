@@ -5,24 +5,17 @@ using eCommerce.Infrastructure.Data;
 
 namespace eCommerce.Infrastructure.Repositories;
 
-internal class UsersRepository : IUsersRepository
+internal class UsersRepository(PostgresConnection db) : IUsersRepository
 {
-    private readonly PostgresConnection _db;
-
-    public UsersRepository(PostgresConnection db)
-    {
-        _db = db;
-    }
-
     public async Task<ApplicationUser?> AddUser(ApplicationUser user)
     {
         user.UserId = Guid.NewGuid();
         
         string query = @"INSERT INTO public.""Users""
-            (""UserId"", ""Email"", ""UserName"", ""Gender"", ""PasswordHash"")
-            VALUES (@UserId, @Email, @UserName, @Gender, @PasswordHash)";
-        
-        int rowsAffected = await _db.DbConnection.ExecuteAsync(query, user);
+            (""UserId"", ""ExternalUserId"", ""Email"", ""UserName"", ""Gender"")
+            VALUES (@UserId, @ExternalUserId, @Email, @UserName, @Gender)";
+
+        int rowsAffected = await db.DbConnection.ExecuteAsync(query, user);
         if (rowsAffected > 0)
         {
             return user;
@@ -35,8 +28,18 @@ internal class UsersRepository : IUsersRepository
         string query = @"SELECT * FROM public.""Users"" WHERE @Email=""Email""";
 
         var param = new { Email = email };
-        var user = await _db.DbConnection.QueryFirstOrDefaultAsync<ApplicationUser>(query, param);
+        var user = await db.DbConnection.QueryFirstOrDefaultAsync<ApplicationUser>(query, param);
         return user;
+    }
+
+    public async Task<ApplicationUser?> GetUserByExternalUserId(string externalUserId)
+    {
+        string query = @"SELECT *
+            FROM public.""Users""
+            WHERE ""ExternalUserId"" = @ExternalUserId";
+
+        var param = new { ExternalUserId = externalUserId };
+        return await db.DbConnection.QueryFirstOrDefaultAsync<ApplicationUser>(query, param);
     }
 
     public async Task<ApplicationUser?> GetUserByUserId(Guid? userId)
@@ -44,7 +47,7 @@ internal class UsersRepository : IUsersRepository
         string query = @"SELECT * FROM public.""Users"" WHERE ""UserId""=@UserId";
         var param = new { UserId = userId };
 
-        using var connection = _db.DbConnection;
+        using var connection = db.DbConnection;
         return await connection.QueryFirstOrDefaultAsync<ApplicationUser>(query, param);
 
     }

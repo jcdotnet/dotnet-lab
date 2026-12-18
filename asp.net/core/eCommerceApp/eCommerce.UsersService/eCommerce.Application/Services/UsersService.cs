@@ -3,62 +3,38 @@ using eCommerce.Application.DTO;
 using eCommerce.Application.RepositoryContracts;
 using eCommerce.Application.ServiceContracts;
 using eCommerce.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 
 namespace eCommerce.Application.Services;
 
-public class UsersService : IUsersService
+public class UsersService(IUsersRepository usersRepository, IMapper mapper) : IUsersService
 {
-    private readonly IUsersRepository _usersRepository;
-    private readonly IMapper _mapper;
 
-    private readonly PasswordHasher<ApplicationUser> _passwordHasher = new();
-
-    public UsersService(IUsersRepository usersRepository, IMapper mapper)
+    public async Task<UserResponse?> GetUser(Guid userId)
     {
-        _usersRepository = usersRepository;
-        _mapper = mapper;
+        ApplicationUser? fromRepo = await usersRepository.GetUserByUserId(userId);
+
+        return mapper.Map<UserResponse>(fromRepo); 
     }
 
-    public async Task<UserDto?> GetUser(Guid userId)
+    public async Task<UserResponse?> GetUserByExternalUserId(string externalUserId)
     {
-        ApplicationUser? fromRepo = await _usersRepository.GetUserByUserId(userId);
+        ApplicationUser? fromRepo = await usersRepository.GetUserByExternalUserId(externalUserId);
 
-        // mapping from ApplicationUser to UserDto (automapper)
-        return _mapper.Map<UserDto>(fromRepo); 
+        return mapper.Map<UserResponse>(fromRepo);
     }
 
-    public async Task<AuthenticationResponse?> Login(LoginRequest loginRequest)
-    {
-        ApplicationUser? fromRepo = await _usersRepository.GetUserByEmail(
-            loginRequest.Email
-        );
-        if (fromRepo is null) return null;
-
-        var result = _passwordHasher.VerifyHashedPassword(fromRepo, fromRepo.PasswordHash, loginRequest.Password);
-
-        if (result == PasswordVerificationResult.Failed) return null;
-
-        // mapping from ApplicationUser to AuthenticationResponse (automapper)
-        return _mapper.Map<AuthenticationResponse>( fromRepo ) with
-        {
-            Token = "token", Success = true,
-        };
-    }
-
-    public async Task<AuthenticationResponse?> Register(RegisterRequest registerRequest)
+    public async Task<UserResponse?> Register(RegisterRequest registerRequest, 
+        string externalUserId, string email)
     {
         // mapping from RegisterRequest to ApplicationUser (automapper)
-        ApplicationUser user = _mapper.Map<ApplicationUser>(registerRequest);
-        user.PasswordHash = _passwordHasher.HashPassword(user, registerRequest.Password);
-        ApplicationUser? fromRepo = await _usersRepository.AddUser(user);
+        ApplicationUser user = mapper.Map<ApplicationUser>(registerRequest);
+        user.ExternalUserId = externalUserId;
+        user.Email = email;
+
+        ApplicationUser? fromRepo = await usersRepository.AddUser(user);
         if (fromRepo is null) return null;
 
-        // mapping from ApplicationUser to AuthenticationResponse (automapper)
-        return _mapper.Map<AuthenticationResponse>(fromRepo) with
-        {
-            Token = "token",
-            Success = true,
-        };
+        // mapping from ApplicationUser to UserResponse (automapper)
+        return mapper.Map<UserResponse>(fromRepo);
     }
 }

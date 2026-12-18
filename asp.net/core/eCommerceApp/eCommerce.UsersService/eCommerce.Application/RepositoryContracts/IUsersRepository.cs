@@ -9,4 +9,6 @@ public interface IUsersRepository
     Task<ApplicationUser?> GetUserByEmail(string? email);
 
     Task<ApplicationUser?> GetUserByUserId(Guid? userId);
+
+    Task<ApplicationUser?> GetUserByExternalUserId(string externalUserId);
 }

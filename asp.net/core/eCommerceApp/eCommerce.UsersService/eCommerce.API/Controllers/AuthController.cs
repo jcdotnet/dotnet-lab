@@ -2,64 +2,51 @@
 using eCommerce.Application.ServiceContracts;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
-namespace eCommerce.API.Controllers
+namespace eCommerce.API.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class AuthController(IUsersService service, IValidator<RegisterRequest> registerValidator) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class AuthController : ControllerBase
+    private const string ExternalUserIdClaim = "http://schemas.microsoft.com/identity/claims/objectidentifier";
+    private const string EmailClaim = "preferred_username";
+
+    /// <summary>
+    /// Registers an Entra user profile in our eCommerce application.
+    /// </summary>
+    /// <param name="register"></param>
+    /// <returns></returns>
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(RegisterRequest register)
     {
-        private readonly IUsersService _service;
-        private IValidator<LoginRequest> _loginValidator;
-        private IValidator<RegisterRequest> _registerValidator;
+        if (register is null) return BadRequest("Invalid registration data");
 
-        public AuthController(IUsersService service, 
-            IValidator<LoginRequest> loginValidator, 
-            IValidator<RegisterRequest> registerValidator)
+        var validationResult = await registerValidator.ValidateAsync(register);
+
+        if (!validationResult.IsValid)
         {
-            _service = service;
-            _loginValidator = loginValidator;
-            _registerValidator = registerValidator;
+            return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
         }
 
-        [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterRequest register)
-        {
-            if (register is null) return BadRequest("Invalid registration data");
+        var externalUserId = User.FindFirstValue(ExternalUserIdClaim);
+        var email = User.FindFirstValue(EmailClaim);
 
-            var validationResult = await _registerValidator.ValidateAsync(register);
+        if (string.IsNullOrEmpty(externalUserId) || string.IsNullOrEmpty(email))
+            return Unauthorized("Required identity claims are missing");
 
-            if (!validationResult.IsValid)
-            {
-                return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
-            }
+        var userResponse = await service.Register(register, externalUserId, email);
 
-            var authenticationResponse = await _service.Register(register);
+        if (userResponse is null)
+            return BadRequest(register);
 
-            if (authenticationResponse is null || authenticationResponse.Success is false)
-                return BadRequest(authenticationResponse);
+        return Ok(userResponse);
+    }
 
-            return Ok(authenticationResponse);
-        }
-
-        [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginRequest login)
-        {
-            if (login is null) return BadRequest("Invalid credentials data");
-
-            var validationResult = await _loginValidator.ValidateAsync(login);
-
-            if (!validationResult.IsValid)
-            {
-                return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
-            }
-
-            var authenticationResponse = await _service.Login(login);
-
-            if (authenticationResponse is null || authenticationResponse.Success is false)
-                return Unauthorized(authenticationResponse);
-            
-            return Ok(authenticationResponse);
-        }
+    [HttpPost("login")]
+    public async Task<IActionResult> Login()
+    {
+        return Ok("Authentication is now handled by Microsoft Entra External ID. Please log in there.");
     }
 }

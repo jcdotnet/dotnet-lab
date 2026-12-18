@@ -1,0 +1,117 @@
+{
+  "info": {
+    "_postman_id": "8745b776-cd4e-4cc4-afcf-dbe95c1f30da",
+    "name": "eCommerceDemo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47355483",
+    "_collection_link": "https://go.postman.co/collection/47355483-8745b776-cd4e-4cc4-afcf-dbe95c1f30da?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get User",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Get Claims",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Get Me",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Register User",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "redirect_uri",
+        "value": "https://login.microsoftonline.com/common/oauth2/nativeclient",
+        "type": "string"
+      },
+      {
+        "key": "client_authentication",
+        "value": "body",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "openid api://23dd9d6a-be08-4cd7-915e-b98d39df6a79/access_as_user",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "d1783b1e-b639-473d-bcd0-8e5ce97b2029",
+        "type": "string"
+      },
+      {
+        "key": "accessTokenUrl",
+        "value": "https://jcdotnet.ciamlogin.com/92110905-dd29-4822-908a-a2f8da7f11e5/oauth2/v2.0/token",
+        "type": "string"
+      },
+      {
+        "key": "authUrl",
+        "value": "https://jcdotnet.ciamlogin.com/92110905-dd29-4822-908a-a2f8da7f11e5/oauth2/v2.0/authorize",
+        "type": "string"
+      },
+      {
+        "key": "tokenName",
+        "value": "eCommerceDemo - John",
+        "type": "string"
+      },
+      {
+        "key": "grant_type",
+        "value": "authorization_code_with_pkce",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

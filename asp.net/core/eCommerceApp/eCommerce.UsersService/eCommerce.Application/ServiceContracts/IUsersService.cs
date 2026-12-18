@@ -4,10 +4,13 @@ namespace eCommerce.Application.ServiceContracts
 {
     public interface IUsersService
     {
-        Task<UserDto?> GetUser(Guid userId);
+        Task<UserResponse?> GetUser(Guid userId);
 
-        Task<AuthenticationResponse?> Login(LoginRequest loginRequest);
+        Task<UserResponse?> GetUserByExternalUserId(string externalUserId);
 
-        Task<AuthenticationResponse?> Register(RegisterRequest registerRequest);
+        // Login is now handled by Microsoft Entra External ID
+        //Task<UserResponse?> Login(LoginRequest loginRequest);
+
+        Task<UserResponse?> Register(RegisterRequest registerRequest, string externalUserId, string email);
     }
 }
